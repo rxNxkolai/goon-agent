@@ -1,0 +1,494 @@
+/* ----------------------------------------------------------------------------
+   Vance desktop overlay - liquid-glass command surface.
+
+   The overlay window is frame:false + transparent:true, so the page itself must
+   NOT paint a background. Only the glass pills paint; everything else stays
+   transparent. The .overlay-root class (set on <html>/<body> by main.tsx) forces
+   the transparent background even over the index.html boot fallback.
+
+   Glass tokens are DERIVED from the app's active theme variables (via color-mix)
+   so the overlay recolors with whatever theme the user has chosen. Ochre
+   (--accent) is reserved for trust/approval cues only (the connector dot).
+   House style: no em dashes.
+   ------------------------------------------------------------------------- */
+
+html.overlay-root,
+html.overlay-root body,
+body.overlay-root {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+/* ---- Shortcut hint line (QOL): whisper-quiet, reserved height so its
+   appearance never shifts the pills. Shown only when idle + empty. ---- */
+.ovl-hintline {
+  height: 18px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--ink, #16181c) 38%, transparent);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--surface, #fbfbfa) 60%, transparent);
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  user-select: none;
+}
+.ovl-hintline[data-show="true"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ovl-hintline { transition: none; }
+}
+
+/* ---- Root + theme-derived glass tokens ---------------------------------- */
+.ovl-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 18px 24px 24px;
+  /* Clicks outside the pills fall through to whatever is behind. Each pill
+     re-enables pointer events on itself. */
+  pointer-events: none;
+  font-family: var(--font-ui, "Geist", system-ui, sans-serif);
+
+  --ovl-ink: var(--ink, #16181c);
+  --ovl-muted: color-mix(in srgb, var(--ink, #16181c) 56%, transparent);
+  --ovl-divider: color-mix(in srgb, var(--ink, #16181c) 14%, transparent);
+  --ovl-hover: color-mix(in srgb, var(--ink, #16181c) 8%, transparent);
+  --ovl-surface: var(--surface, #fbfbfa);
+
+  --ovl-glass-bg: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--surface, #fbfbfa) 72%, transparent),
+    color-mix(in srgb, var(--surface, #fbfbfa) 42%, transparent)
+  );
+  --ovl-glass-blur: blur(var(--glass-blur-strong, 30px)) saturate(var(--glass-sat, 1.6));
+  --ovl-glass-rim:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink, #16181c) 9%, transparent),
+    inset 0 -14px 28px color-mix(in srgb, var(--ink, #16181c) 5%, transparent);
+  --ovl-glass-shadow:
+    0 22px 60px -14px rgba(8, 8, 12, 0.5),
+    0 8px 20px -10px rgba(8, 8, 12, 0.4);
+
+  /* Ochre trust cue. A FIXED brand color, never theme-variable: the app's
+     --accent collapses to ink in monochrome themes, so we pin ochre here and
+     use it for trust/approval signals ONLY (the secure connector dot). */
+  --ovl-trust: #a26b19;
+  /* The screen-view blue family (kept distinct from ochre trust cues). */
+  --ovl-screen: rgb(120, 190, 255);
+}
+
+.ovl-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 600px;
+  color: var(--ovl-ink);
+}
+
+/* ---- Shared glass treatment -------------------------------------------- */
+.ovl-glass {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  background: var(--ovl-glass-bg);
+  -webkit-backdrop-filter: var(--ovl-glass-blur);
+  backdrop-filter: var(--ovl-glass-blur);
+  box-shadow: var(--ovl-glass-rim), var(--ovl-glass-shadow);
+}
+
+/* ---- Liquid light layers (caustic drifts + traveling sheen) ------------- */
+.ovl-caustic {
+  position: absolute;
+  inset: -55%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  animation: ovlCaustic 13s ease-in-out infinite;
+}
+.ovl-caustic-b {
+  background: radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 40%);
+  filter: blur(16px);
+  animation: ovlCaustic2 17s ease-in-out infinite;
+}
+.ovl-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 66px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(8px);
+  animation: ovlSheen 9s ease-in-out infinite;
+}
+
+/* ---- Tool pill ---------------------------------------------------------- */
+.ovl-toolpill {
+  border-radius: 999px;
+  padding: 5px 6px;
+  /* Above the prompt pill so an open dropdown menu is not trapped beneath it. */
+  z-index: 30;
+  animation: ovlFloat 7s ease-in-out infinite;
+}
+.ovl-toolpill-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- Prompt pill -------------------------------------------------------- */
+.ovl-promptpill {
+  width: 100%;
+  border-radius: 28px;
+  padding: 9px 9px 9px 13px;
+}
+.ovl-promptpill-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ovl-vmark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ovl-ink);
+  color: var(--ovl-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  padding-bottom: 2px;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+}
+
+.ovl-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 132px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ovl-ink);
+  padding: 7px 0;
+  overflow-y: auto;
+}
+.ovl-input::placeholder { color: var(--ovl-muted); }
+
+/* ---- Circle buttons (voice + screen view) ------------------------------ */
+.ovl-circlebtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ovl-muted);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.ovl-circlebtn:hover { background: var(--ovl-hover); color: var(--ovl-ink); }
+.ovl-circlebtn:focus-visible { outline: 2px solid var(--ovl-ink); outline-offset: 2px; }
+.ovl-circlebtn:disabled { cursor: default; opacity: 0.6; }
+
+.ovl-voicebtn[data-listening="true"] { color: var(--ovl-ink); }
+.ovl-pulsering {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ovl-ink);
+  pointer-events: none;
+  animation: ovlPulse 1.6s ease-out infinite;
+}
+
+.ovl-eyebtn[data-on="true"] {
+  color: var(--ovl-ink);
+  background: color-mix(in srgb, var(--ovl-screen) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ovl-screen) 75%, transparent);
+}
+.ovl-eyebtn[data-on="true"]:hover {
+  background: color-mix(in srgb, var(--ovl-screen) 28%, transparent);
+}
+
+.ovl-divider-v {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  background: var(--ovl-divider);
+  margin: 0 1px;
+}
+
+/* ---- Submit button ----------------------------------------------------- */
+.ovl-submitbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: none;
+  background: var(--ovl-ink);
+  color: var(--ovl-surface);
+  cursor: pointer;
+  box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.ovl-submitbtn:hover:not(:disabled) { transform: translateY(-1px); }
+.ovl-submitbtn:focus-visible { outline: 2px solid var(--ovl-ink); outline-offset: 2px; }
+.ovl-submitbtn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---- Ghost chips (connectors / agent / model) -------------------------- */
+.ovl-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ovl-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.ovl-chip:hover { background: var(--ovl-hover); }
+.ovl-chip:focus-within { background: var(--ovl-hover); }
+.ovl-chip-ic { color: var(--ovl-muted); flex: none; }
+.ovl-chip-label { white-space: nowrap; }
+.ovl-chip-chev { color: var(--ovl-muted); opacity: 0.6; flex: none; }
+
+.ovl-trustdot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ovl-trust);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ovl-trust) 22%, transparent);
+}
+
+/* Native select sitting transparently inside a chip; we supply the chevron. */
+.ovl-chip-select { padding-right: 9px; }
+.ovl-bareselect {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ovl-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  max-width: 130px;
+  text-overflow: ellipsis;
+}
+.ovl-bareselect option { color: #16181c; }
+
+.ovl-iconbtn-sm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  flex: none;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ovl-muted);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.ovl-iconbtn-sm:hover { background: var(--ovl-hover); color: var(--ovl-ink); }
+.ovl-iconbtn-sm:focus-visible { outline: 2px solid var(--ovl-ink); outline-offset: 1px; }
+
+/* ---- Glass panels (slash hints, reply) --------------------------------- */
+.ovl-panel {
+  width: 100%;
+  border-radius: 20px;
+  padding: 12px 16px;
+}
+
+.ovl-slashpanel { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+.ovl-slash-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+.ovl-slash-row:hover { background: var(--ovl-hover); }
+.ovl-slash-token { font-family: var(--font-mono, "Geist Mono", monospace); color: var(--ovl-ink); font-size: 12px; }
+.ovl-slash-label { color: var(--ovl-muted); }
+
+/* ---- Attached file chips ----------------------------------------------- */
+.ovl-filechips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  pointer-events: auto;
+}
+.ovl-filechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ovl-ink);
+  max-width: 100%;
+}
+.ovl-filechip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; position: relative; z-index: 1; }
+.ovl-filechip-x {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ovl-muted);
+  cursor: pointer;
+}
+.ovl-filechip-x:hover { background: var(--ovl-hover); color: var(--ovl-ink); }
+
+/* ---- Inline reply ------------------------------------------------------ */
+.ovl-reply {
+  padding: 16px 18px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.ovl-reply > * { position: relative; z-index: 1; }
+.ovl-reply-label {
+  margin: 0 0 7px;
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ovl-muted);
+}
+.ovl-reply-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ovl-ink);
+  white-space: pre-wrap;
+}
+.ovl-reply-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; color: var(--ovl-ink); }
+.ovl-reply-hint { font-size: 12px; color: var(--ovl-muted); margin-top: 6px; }
+.ovl-reply[data-error="true"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ovl-ink) 10%, transparent),
+    var(--ovl-glass-shadow);
+}
+
+.ovl-busy {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ovl-muted);
+  font-size: 13px;
+}
+.ovl-spin { animation: ovlSpin 0.8s linear infinite; }
+
+/* ---- Animations -------------------------------------------------------- */
+@keyframes ovlCaustic {
+  0%   { transform: translate(-12%, -8%) scale(1); }
+  50%  { transform: translate(16%, 12%) scale(1.35); }
+  100% { transform: translate(-12%, -8%) scale(1); }
+}
+@keyframes ovlCaustic2 {
+  0%   { transform: translate(14%, 10%) scale(1.1); }
+  50%  { transform: translate(-14%, -6%) scale(0.85); }
+  100% { transform: translate(14%, 10%) scale(1.1); }
+}
+/* A single smooth glint: fade in, sweep across, fade out, then rest invisibly
+   off-screen so the loop reset is never seen (no mid-sweep pause or snap). */
+@keyframes ovlSheen {
+  0%   { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+  6%   { opacity: 0.85; }
+  34%  { opacity: 0.85; }
+  44%  { transform: translateX(380%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(380%) skewX(-18deg); opacity: 0; }
+}
+@keyframes ovlFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes ovlPulse {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes ovlSpin { to { transform: rotate(360deg); } }
+@keyframes ovlAnimIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ovl-anim-in { animation: ovlAnimIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---- Premium micro-interactions: tactility + depth ---------------------- */
+.ovl-circlebtn,
+.ovl-submitbtn,
+.ovl-chip,
+.ovl-iconbtn-sm {
+  transition: background 0.16s ease, color 0.16s ease,
+    transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.ovl-circlebtn:active:not(:disabled),
+.ovl-iconbtn-sm:active { transform: scale(0.9); }
+.ovl-chip:active { transform: scale(0.97); }
+.ovl-submitbtn:active:not(:disabled) { transform: translateY(0) scale(0.93); }
+/* The prompt pill gains a touch more inner definition while you type. */
+.ovl-promptpill { transition: box-shadow 0.3s ease; }
+.ovl-promptpill:focus-within {
+  box-shadow:
+    var(--ovl-glass-rim),
+    inset 0 0 0 1px color-mix(in srgb, var(--ovl-ink) 13%, transparent),
+    var(--ovl-glass-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovl-caustic, .ovl-sheen, .ovl-toolpill { animation: none; }
+  .ovl-anim-in { animation: none; }
+  .ovl-spin { animation-duration: 1.6s; }
+  /* Keep the listening pulse: it is meaningful feedback, not ambient motion. */
+}

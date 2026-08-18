@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="#0a0a0a">
+  <!-- Icon mark scaled to 48x48 within a 36x36 area -->
+  <g transform="translate(0,6) scale(0.5625)">
+    <path d="
+      M32 6
+      C20 6 10 15.5 10 28
+      L10 48
+      C10 50 11 51 12.5 50.2
+      L17 47
+      C18.5 46.2 20.5 46.2 22 47.2
+      L26 50
+      C28 51.2 30 51.2 32 50
+      C34 51.2 36 51.2 38 50
+      L42 47.2
+      C43.5 46.2 45.5 46.2 47 47
+      L51.5 50.2
+      C53 51 54 50 54 48
+      L54 28
+      C54 15.5 44 6 32 6
+      Z
+    "/>
+    <rect x="23" y="24" width="4.5" height="7" rx="2.25" fill="white"/>
+    <rect x="36.5" y="24" width="4.5" height="7" rx="2.25" fill="white"/>
+  </g>
+  <!-- Wordmark -->
+  <text
+    x="48"
+    y="33"
+    font-family="'Geist', 'Inter', 'SF Pro Display', system-ui, -apple-system, sans-serif"
+    font-weight="600"
+    font-size="28"
+    letter-spacing="-0.84"
+    fill="#0a0a0a"
+  >Ghost</text>
+</svg>

@@ -1,0 +1,25 @@
+# Vance Core — local-only, never committed
+# (gitignore has NO inline comments — keep notes on their own lines)
+# device identity + persisted OpenClaw device token (secrets)
+storage/
+# durable receipts / runtime SQLite — local data, never commit
+app/storage/*.db
+app/storage/*.db-shm
+app/storage/*.db-wal
+# local backend.json / port discovery — runtime state
+.runtime/
+# local scheduler store — dev persistence, not committed
+app/storage/schedules.json
+.env
+.env.*
+.uvicorn.*.log
+.af1_task_id
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# user profile/persona (local, user-authored)
+app/storage/profile/
+
+# keep env template committable
+!.env.example

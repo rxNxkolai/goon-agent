@@ -1,0 +1,40 @@
+{
+  "project": "Vance",
+  "method": "harness-engineering (walkinglabs/learn-harness-engineering)",
+  "updated": "2026-06-15",
+  "rule": "Work ONE feature at a time. status: done | partial | gap | blocked. A feature is 'done' ONLY with runnable verification (test/build/live run).",
+  "blockers": {
+    "model_key": "Open-ended + looping execution needs a live model. OpenClaw configured for openai/anthropic; keys UNSET. Founder to add OPENAI_API_KEY (or OpenRouter) to vance-core/.env. THE gate for 'real work'.",
+    "code_signing": "external paid cert (~$300/yr Win) — founder action",
+    "supabase_jwt_prod": "production RS256/JWKS config — needs keys",
+    "domain": "usevance.com purchase — founder action"
+  },
+  "qol_10_stack": [
+    { "id": "now-panel", "name": "Now panel: live steps + action + stop + route/cost badges", "status": "done", "note": "ExecutionTimeline wired to SSE; live badges (agent/mode/cost) + Stop button (cancel endpoint) added + tsc/tests green 2026-06-15" },
+    { "id": "receipt-hero", "name": "Receipt hero view (proof, timeline, privacy/model/tool trail)", "status": "gap", "note": "receipt_builder/store exist; needs prominent UI + 'view receipt' link per task row (task #8)" },
+    { "id": "approval-verbs", "name": "Approval four verbs (approve / edit-then-run / reject-with-feedback / ask)", "status": "partial", "note": "approve/deny/skip exist; edit-then-run + reject-with-feedback missing (schema has editable_fields)" },
+    { "id": "command-palette", "name": "Command palette + slash commands + quick actions + recent", "status": "partial", "note": "CommandPalette.tsx exists + mounted; audit slash/quick-action/recent coverage" },
+    { "id": "memory-controls", "name": "Personal memory controls (what/why, edit/delete/pin)", "status": "partial", "note": "memory_inbox/store + MemoryInboxView exist; verify controls + privacy badge" },
+    { "id": "privacy-badges", "name": "Privacy/route badges everywhere (local/cloud/private/sensitive)", "status": "partial", "note": "privacy_classifier exists; route badges now in Now panel; surface in chat replies + receipts" },
+    { "id": "first-win-onboarding", "name": "First-win onboarding (one useful task in 2 min)", "status": "gap", "note": "use native open-app (works WITHOUT a key) as the guaranteed first win + 'try a safe task' buttons" },
+    { "id": "workflow-templates", "name": "Workflow templates (research/draft/schedule/cleanup/browser)", "status": "gap", "note": "scheduler + task engine exist; need template definitions + UI" },
+    { "id": "live-agent-visuals", "name": "Live agent visuals (honest events, not fake CoT)", "status": "done", "note": "ExecutionTimeline + ThinkingStream wired to real SSE events 2026-06-15" },
+    { "id": "doctor-fixit", "name": "Doctor / fix-it UX (backend/openclaw/provider/model/auth readiness)", "status": "partial", "note": "setup_doctor + readiness exist; need fix-it buttons (restart, copy env, install deps)" }
+  ],
+  "engine_capabilities": [
+    { "id": "native-open-app", "name": "Deterministic native app launch (allowlist, verified)", "status": "done", "note": "native_desktop.open_app; Spotify/Calc verified live; no model needed" },
+    { "id": "openclaw-agent-loop", "name": "Open-ended computer-use/browser tasks (OpenClaw)", "status": "blocked", "note": "loop built + reachable; needs model_key" },
+    { "id": "continuous-loops", "name": "Continuous looping automation (scheduler_live daemon + recurring jobs)", "status": "partial", "note": "scheduler.py + scheduler_live.py daemon loop built; flag-gated OFF (VANCE_SCHEDULER_LIVE_ENABLED); needs enable + model + live verify (task #10)" },
+    { "id": "approval-engine", "name": "Risk + approval gating (high-risk pauses, payment hard-block)", "status": "done", "note": "risk_engine/approval_engine; 610 backend tests pass" },
+    { "id": "drafts-memory", "name": "Draft email/calendar (never sends) + memory capture", "status": "done" }
+  ],
+  "qol_bank_categories": {
+    "note": "Full 930-item bank from founder is the backlog universe; tracked by category coverage, not 1:1.",
+    "command_input": "partial", "chat": "partial", "agent_visuals": "done", "approvals": "partial",
+    "receipts": "partial", "memory": "partial", "projects_workspace": "partial", "files_artifacts": "gap",
+    "browser_computeruse": "blocked(model)", "tools_connectors": "partial", "skills_workflows": "partial",
+    "scheduler_automation": "partial", "voice_phone": "gap", "claude_code_style": "partial",
+    "visual_design": "done", "settings_personalization": "partial", "privacy_security": "done",
+    "onboarding": "partial", "cost_token": "partial", "reliability": "partial"
+  }
+}

@@ -1,0 +1,134 @@
+/* Constellation world — token-only, dark stage painted with color-mix so it
+   reads as "night" under any app theme. Accents come from semantic tokens. */
+
+.cst-stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 120% at 50% 40%, color-mix(in srgb, var(--bg) 18%, #0a0c12) 0%, color-mix(in srgb, var(--bg) 8%, #05060a) 100%);
+  overflow: hidden;
+}
+
+.cst-link {
+  stroke: color-mix(in srgb, var(--ink-3) 30%, transparent);
+  stroke-width: 0.75;
+}
+.cst-link--handoff {
+  stroke: color-mix(in srgb, var(--success) 55%, transparent);
+  stroke-width: 1.25;
+}
+
+.cst-pulse {
+  filter: drop-shadow(0 0 4px var(--success));
+}
+
+.cst-body {
+  cursor: pointer;
+}
+.cst-dot {
+  transition:
+    fill var(--dur-2) var(--ease-soft),
+    r var(--dur-2) var(--ease-soft);
+}
+
+.cst-star-core {
+  /* gentle breathing for the orchestrator */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cst-breathe 4.2s var(--ease-soft) infinite;
+}
+.cst-star-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+  stroke-width: 0.75;
+}
+
+.cst-label {
+  fill: color-mix(in srgb, var(--ink-2) 70%, #c8ccd6);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.cst-label--star {
+  fill: color-mix(in srgb, var(--ink) 30%, #e8ebf2);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+/* waiting halo — amber, slow pulse */
+.cst-halo {
+  fill: none;
+  stroke: var(--approval);
+  stroke-width: 1.5;
+  opacity: 0.7;
+  animation: cst-halo 1.8s var(--ease-soft) infinite;
+}
+
+/* done flare — one-shot radial burst */
+.cst-flare {
+  fill: var(--success);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cst-flare 900ms var(--ease) 1;
+}
+
+/* working progress arc around the body */
+.cst-progress {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-dasharray var(--dur-3) var(--ease-soft);
+}
+.cst-progress--indeterminate {
+  stroke: var(--ink-2);
+  animation: cst-spin 1.6s linear infinite;
+}
+
+.cst-body--failed .cst-dot {
+  animation: cst-shake 420ms var(--ease-soft) 1;
+}
+.cst-body--offline {
+  opacity: 0.32;
+}
+.cst-body--selected .cst-dot {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+@keyframes cst-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes cst-halo {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 0.25; }
+}
+@keyframes cst-flare {
+  0% { opacity: 0.8; transform: scale(0.6); }
+  60% { opacity: 0.4; transform: scale(1.4); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes cst-spin {
+  to { transform: rotate(270deg); }
+}
+@keyframes cst-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cst-star-core,
+  .cst-halo,
+  .cst-flare,
+  .cst-progress--indeterminate,
+  .cst-body--failed .cst-dot {
+    animation: none;
+  }
+}

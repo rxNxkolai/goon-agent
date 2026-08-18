@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build output
+dist/
+dist-installer/
+build/
+release/
+out/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime state: device identity, ports, logs, databases
+.runtime/
+vance-core/storage/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Test and tool caches
+.pytest_cache/
+.ruff_cache/
+coverage/
+playwright-report/
+test-results/
+
+# Agent tooling, not part of the product
+.claude/
+.claude-flow/
+.swarm/
+.impeccable/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

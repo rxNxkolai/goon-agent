@@ -1,0 +1,56 @@
+{
+  "note": "Flagship pitch workflows (Nightshift seeds). W1/W2 are scheduled, W4 is a Downloads watcher, W3 (workforce builder) ships as a playbook. Scopes follow the Governor shape in app/services/autonomy_scope.py. Seeding is idempotent by name; the live flags stay off until the soak.",
+  "schedules": [
+    {
+      "name": "Morning brief (W1)",
+      "prompt": "Read my morning: open Gmail and Calendar in the browser, note what matters today, write a one page brief saved as an artifact, and draft replies to the three most important emails. Drafts only, never send anything.",
+      "every": "daily",
+      "at_hour": 7,
+      "at_minute": 30,
+      "scope": {
+        "mode": "scoped_autonomy",
+        "action_allowlist": ["summarize", "read", "compose_text", "draft_email", "browser_navigate"],
+        "max_cost_usd_per_run": 0.30,
+        "max_runs_per_day": 1,
+        "window_start_hour": 6,
+        "window_end_hour": 9,
+        "model_tier": "standard_cloud",
+        "notify": "meaningful"
+      }
+    },
+    {
+      "name": "Overnight research analyst (W2)",
+      "prompt": "Research what moved in AI agents in the last 24 hours across reputable sources, write a cited brief as an HTML artifact, and file it in my research folder with the date in the filename.",
+      "every": "daily",
+      "at_hour": 2,
+      "at_minute": 0,
+      "scope": {
+        "mode": "scoped_autonomy",
+        "action_allowlist": ["summarize", "search", "browser_navigate", "create_file"],
+        "max_cost_usd_per_run": 0.50,
+        "max_runs_per_day": 1,
+        "window_start_hour": 0,
+        "window_end_hour": 5,
+        "model_tier": "standard_cloud",
+        "notify": "meaningful"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "name": "File janitor (W4)",
+      "type": "watch_file",
+      "target_prompt": "A new file landed in my Downloads folder. Classify it, suggest a tidy name and destination folder, file it there, and log exactly what you did.",
+      "config": { "interval_s": 300 },
+      "watch_downloads": true,
+      "scope": {
+        "mode": "scoped_autonomy",
+        "action_allowlist": ["read", "create_file"],
+        "max_cost_usd_per_run": 0.05,
+        "max_runs_per_day": 20,
+        "model_tier": "eco_local",
+        "notify": "meaningful"
+      }
+    }
+  ]
+}

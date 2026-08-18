@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Vance app icon — signature geometric V-mark on warm off-white square (light variant).
+       Font-independent by construction: the mark is pure geometry, never a typographic
+       glyph, so it can never fall back to a generic serif "V".
+       Use for: app icon on dark backgrounds, dark-mode UI. -->
+  <rect x="0.5" y="0.5" width="255" height="255" rx="56" ry="56" fill="#F5F4F2" stroke="#E0DFDD" stroke-width="1"/>
+  <path d="M88 84 L128 172 L168 84" fill="none" stroke="#1A1A1A" stroke-width="15" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vance-mark.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goon Agent</title>
+    <style>
+      /* Pre-React fallback — visible while React mounts so the user never
+         sees a truly blank screen. Replaced by React on first render. */
+      html, body { background: #0e0e10; color: #e8e8ea; margin: 0; padding: 0;
+        font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+      #root { min-height: 100vh; }
+      #boot-fallback {
+        position: fixed; inset: 0; display: flex; align-items: center;
+        justify-content: center; flex-direction: column; gap: 16px;
+        opacity: 0; transition: opacity 320ms ease;
+      }
+      #boot-fallback.show { opacity: 1; }
+      #boot-fallback .label {
+        font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+        color: #56565c;
+      }
+      #boot-fallback .name { font-size: 28px; font-weight: 500;
+        letter-spacing: -0.02em; color: #e8e8ea; }
+      #boot-fallback .err { max-width: 480px; padding: 0 32px; font-size: 12px;
+        color: #83838a; text-align: center; line-height: 1.6; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot-fallback">
+      <svg class="mark" width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M6 6 L16 26 L26 6" stroke="#e8e8ea" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="8" fill="none"/>
+      </svg>
+      <div class="name">Vance</div>
+      <div class="label">Loading</div>
+      <div class="err" id="boot-err"></div>
+    </div>
+    <script>
+      // Reveal fallback if React hasn't taken over within 1.5s.
+      var bootShown = false;
+      var bootTimer = setTimeout(function () {
+        if (document.getElementById('root').childElementCount === 0) {
+          bootShown = true;
+          document.getElementById('boot-fallback').classList.add('show');
+        }
+      }, 1500);
+      // If main.tsx fails to load (network error, syntax error before React mounts),
+      // surface the message instead of staying blank.
+      window.addEventListener('error', function (e) {
+        if (e && e.message) {
+          document.getElementById('boot-fallback').classList.add('show');
+          var el = document.getElementById('boot-err');
+          el.textContent = 'Boot error: ' + e.message + (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
+        }
+      });
+      // Once React mounts (any DOM under #root), hide fallback.
+      var observer = new MutationObserver(function () {
+        var root = document.getElementById('root');
+        if (root && root.childElementCount > 0) {
+          clearTimeout(bootTimer);
+          var fb = document.getElementById('boot-fallback');
+          if (fb) fb.style.display = 'none';
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

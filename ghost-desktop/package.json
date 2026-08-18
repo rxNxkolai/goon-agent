@@ -1,0 +1,165 @@
+{
+  "name": "goon-agent-desktop",
+  "productName": "Goon Agent",
+  "version": "0.2.0-beta",
+  "description": "Your AI desktop operator",
+  "author": "Goon Agent",
+  "main": "electron/main.cjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "tsc -b && vite build",
+    "build:vite": "vite build",
+    "build:installer": "vite build && electron-builder",
+    "build:installer:win": "vite build && electron-builder --win",
+    "build:installer:mac": "vite build && electron-builder --mac",
+    "build:win": "vite build && electron-builder --win",
+    "build:portable": "vite build && electron-builder --win portable",
+    "dist": "npm run build:win",
+    "dist:tester": "set GHOST_BUILD_KIND=tester && vite build && electron-builder --win",
+    "dist:founder": "set GHOST_BUILD_KIND=founder && vite build && electron-builder --win",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "screenshot": "node scripts/screenshot.js"
+  },
+  "build": {
+    "appId": "com.goonagent.desktop",
+    "productName": "Goon Agent",
+    "copyright": "Copyright © 2026 Vance",
+    "asar": true,
+    "directories": {
+      "output": "dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../vance-core",
+        "to": "vance-core",
+        "filter": [
+          "app/**/*.py",
+          "app/prompts/**",
+          "app/skills/**",
+          "app/data/**",
+          "scripts/**/*.py",
+          "pyproject.toml",
+          "!app/tests/**",
+          "!**/__pycache__/**",
+          "!app/storage/**",
+          "!app/.impeccable/**"
+        ]
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Goon Agent",
+        "schemes": [
+          "ghost"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Vance-${version}-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Goon Agent",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Vance-${version}-Setup.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Utility"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.2.8",
+    "@fontsource/hanken-grotesk": "^5.2.8",
+    "@supabase/supabase-js": "^2.95.3",
+    "@tabler/icons-react": "^3.44.0",
+    "@types/react-syntax-highlighter": "^15.5.13",
+    "katex": "^0.16.45",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.1",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.59.1",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "concurrently": "^9.2.1",
+    "electron": "^41.2.1",
+    "electron-builder": "^26.8.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "tailwindcss": "^4.2.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4",
+    "vitest": "^3.2.6",
+    "wait-on": "^9.0.5"
+  }
+}

@@ -1,0 +1,210 @@
+/* Atelier world — warm gallery white, token-only. Frames read as hung art via
+   double-border + shadow. On-brand with the museum site (Cormorant placards). */
+
+.atl-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, #fff) 0%, var(--bg-2) 100%);
+  overflow: hidden;
+}
+
+/* ── back wall ─────────────────────────────────────────────────────────── */
+.atl-wall {
+  flex: 0 0 auto;
+  height: 128px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 80px 14px 24px; /* right pad clears the floating panel */
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 0.5px solid var(--border);
+  background: color-mix(in srgb, var(--bg-3) 70%, transparent);
+}
+.atl-wall-empty {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink-3);
+  font-weight: 300;
+}
+
+.atl-frame {
+  flex: 0 0 auto;
+  width: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.atl-frame-art {
+  height: 58px;
+  border: 4px solid var(--bg-3);
+  outline: 1px solid var(--border-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-1);
+}
+.atl-placard {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.atl-placard-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atl-placard-sub {
+  font-size: 9px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── room ──────────────────────────────────────────────────────────────── */
+.atl-room {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 20px 80px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.atl-curator {
+  border: 0.5px dashed var(--approval-border);
+  border-radius: var(--r-card);
+  background: var(--approval-bg);
+  padding: 12px 14px;
+}
+.atl-curator-label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--approval-ink, var(--approval));
+  margin-bottom: 8px;
+}
+.atl-curator-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.atl-floor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+/* ── station (craftsman + easel) ───────────────────────────────────────── */
+.atl-station {
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 12px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  transition:
+    transform var(--dur-2) var(--ease-soft),
+    border-color var(--dur-2) var(--ease-soft),
+    box-shadow var(--dur-2) var(--ease-soft);
+}
+.atl-station:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-1);
+}
+.atl-station--selected {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.atl-station--offline {
+  opacity: 0.5;
+}
+
+.atl-figure {
+  width: 96px;
+  height: 92px;
+}
+.atl-easel {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.atl-canvas-frame {
+  fill: var(--bg-3);
+  stroke: var(--border-2);
+  stroke-width: 1;
+}
+.atl-wash {
+  fill: color-mix(in srgb, var(--success) 30%, var(--bg-3));
+  transition: y var(--dur-3) var(--ease-soft), height var(--dur-3) var(--ease-soft);
+}
+.atl-wash--shimmer {
+  fill: color-mix(in srgb, var(--ink-3) 18%, var(--bg-3));
+  animation: atl-shimmer 1.8s var(--ease-soft) infinite;
+}
+.atl-wash--paused {
+  animation-play-state: paused;
+}
+
+.atl-head,
+.atl-torso {
+  /* fill inherited from inline accent style */
+}
+.atl-arm {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 18px 52px;
+}
+.atl-craftsman--busy .atl-arm {
+  animation: atl-bob 0.9s var(--ease-soft) infinite;
+}
+
+.atl-name {
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atl-phase {
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.atl-phase--working { color: var(--ink-2); }
+.atl-phase--waiting { color: var(--approval); }
+.atl-phase--done { color: var(--success); }
+.atl-phase--failed {
+  color: var(--error);
+  border: 0.5px solid color-mix(in srgb, var(--error) 40%, transparent);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+@keyframes atl-bob {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-9deg); }
+}
+@keyframes atl-shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atl-craftsman--busy .atl-arm,
+  .atl-wash--shimmer {
+    animation: none;
+  }
+}

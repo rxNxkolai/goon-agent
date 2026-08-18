@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" width="480" height="128">
+  <!-- Vance full lockup — signature geometric V-mark + typographic wordmark.
+       Mark: geometric V (font-independent) inside a 96x96 light square at left.
+       Wordmark: "Vance" in Cormorant Garamond Light 300, 64px (the typographic identity). -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&amp;display=swap');
+    .wordmark {
+      font-family: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+      font-weight: 300;
+      font-size: 64px;
+      letter-spacing: -1.3px;
+      fill: #1A1A1A;
+    }
+  </style>
+  <!-- Mark (geometric, never a font glyph) -->
+  <rect x="16.5" y="16.5" width="95" height="95" rx="21" ry="21" fill="#F5F4F2" stroke="#E0DFDD" stroke-width="1"/>
+  <path d="M44 42 L64 86 L84 42" fill="none" stroke="#1A1A1A" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Wordmark (typographic identity) -->
+  <text x="136" y="86" class="wordmark">Vance</text>
+</svg>
